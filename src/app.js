@@ -114,19 +114,14 @@
   function route() { const h = location.hash.slice(1); if (rides.has(h)) open(h); else { if (current) { WindMap.hide(); current = null; document.body.classList.remove('mapview'); } if (h === 'help' || h === 'ai') $(h).scrollIntoView(); } }
   addEventListener('hashchange', route);
 
-  // ---- サンプル: 諏訪湖を2周する架空のライド ----
+  // ---- サンプル: 作者が実際に走ったライド（風のデータも同梱） ----
   $('sample').onclick = () => { chain = chain.then(async () => {
-    const t0 = Math.floor((Date.now() / 1000 + 32400) / 86400) * 86400 - 86400, // 日本時間で昨日の9時
-       id = 'r' + t0; if (rides.has(id)) { location.hash = id; return; }
-    const C = SAMPLE.map(p => [p[0] / 1e5, p[1] / 1e5]), cum = [0], m = C.length; for (let i = 1; i <= m; i++) cum.push(cum[i - 1] + Parse.haversine(...C[i - 1], ...C[i % m]));
-    const lap = cum[m], T = {t: [], lat: [], lon: [], dist: [], spd: [], alt: [], cad: [], hr: null, pw: null, step: 5};
-    for (let t = 0, s = 0; s < lap * 2; t += 5) {
-      const q = s % lap; let i = 0; while (cum[i + 1] <= q) i++; const f = (q - cum[i]) / (cum[i + 1] - cum[i]), a = C[i], b = C[(i + 1) % m];
-      const v = Math.max(3, 6.9 + Math.sin(s / 700) * .8 + Math.sin(s / 173) * .5) * Math.min(1, (t + 5) / 25);
-      T.t.push(t0 + t); T.lat.push(a[0] + (b[0] - a[0]) * f); T.lon.push(a[1] + (b[1] - a[1]) * f); T.dist.push(s); T.spd.push(v); T.alt.push(761 + Math.sin(q / lap * 6.283) * 2); T.cad.push(Math.round(70 + v * 2)); s += v * 5;
-    }
-    for (const k of ['t', 'lat', 'lon']) T[k] = Float64Array.from(T[k]); for (const k of ['dist', 'spd', 'alt', 'cad']) T[k] = Float32Array.from(T[k]);
-    await addTrack(id, T, {title: 'サンプル（架空のライド）', file: '', format: ''}); render(); location.hash = id; fetchWind();
+    const sum = (a, k) => { let v = 0; return Float64Array.from(a, d => (v += d) / k); }, f32 = a => Float32Array.from(a), S = SAMPLE;
+    const T = {t: sum(S.t, 1), lat: sum(S.lat, 1e5), lon: sum(S.lon, 1e5), dist: f32(sum(S.dist, 1)), spd: f32(sum(S.spd, 100)), alt: f32(sum(S.alt, 10)), cad: f32(sum(S.cad, 1)), hr: null, pw: null, step: 5};
+    const id = 'r' + T.t[0]; if (rides.has(id)) { location.hash = id; return; }
+    const W = {...S.wind, U: Float32Array.from(S.wind.U, v => v / 100), V: Float32Array.from(S.wind.V, v => v / 100), off: S.off};
+    const meta = {id, start: T.t[0], off: S.off, title: S.title, file: '', format: '', sum: Analyze.run(T, W, cfg).sum, wind: W.src};
+    await Store.put(meta, {id, T, W}); rides.set(id, meta); render(); location.hash = id;
   }).catch(console.error); };
   $('copy').onclick = async () => { const t = $('prompt'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } $('copy').textContent = 'コピーしました'; setTimeout(() => { $('copy').textContent = '文をコピー'; }, 2000); };
 
