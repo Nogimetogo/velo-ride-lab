@@ -111,7 +111,7 @@
     WindMap.show({T: x.T, W: x.W, off: r.off, pw: Analyze.smooth(a.pw, 5), hw: a.hw, loss: a.loss && Analyze.smooth(a.loss, 5), real: s.real});
     if (r.wind === 'wait') fetchWind();
   }
-  function route() { const h = location.hash.slice(1); if (rides.has(h)) open(h); else { if (current) { WindMap.hide(); current = null; document.body.classList.remove('mapview'); } if (h === 'help') $('help').scrollIntoView(); } }
+  function route() { const h = location.hash.slice(1); if (rides.has(h)) open(h); else { if (current) { WindMap.hide(); current = null; document.body.classList.remove('mapview'); } if (h === 'help' || h === 'ai') $(h).scrollIntoView(); } }
   addEventListener('hashchange', route);
 
   // ---- サンプル: 諏訪湖を2周する架空のライド ----

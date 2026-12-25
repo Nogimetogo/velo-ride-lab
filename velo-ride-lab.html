@@ -738,15 +738,15 @@ body.mapview #mapv{display:grid;grid-template-rows:auto 1fr auto;height:100vh;he
 <label>転がり抵抗 Crr<input type="number" id="crr" min="0.001" max="0.03" step="0.0005"></label></form>
 <p class="note" style="margin-top:12px">推定出力と無風換算に使います。CdA の目安は、ドロップハンドルで 0.32 前後、クロスバイクで 0.40 前後です。</p></section>
 <section id="help" class="help"><h2>ファイルの用意のしかた</h2>
-<h3>いちばん簡単な方法：AIに頼む</h3><p>ClaudeやChatGPTなどに、次の文を貼り付けてください。【 】の中は使っているものだけを残します。</p>
-<textarea id="prompt" readonly aria-label="AIへの頼み方">自転車の走行データをパソコンに保存したいです。使っているサービスは【Garmin Connect / Strava / Brytonのサイコン】です。最新のライドを、FITファイル（なければGPXかTCX）でダウンロードする手順を、画面のどこを押すかまで1つずつ教えてください。ブラウザを操作できる場合は、私がログインした後の画面で代わりにダウンロードしてください。</textarea>
-<p><button id="copy">文をコピー</button></p><p class="note">パスワードはAIに教えず、ログインは自分で行ってください。ダウンロードまで代わりにできるのは、ブラウザを操作できるAIだけです。</p>
-<h3>自分でやる方法</h3><p>パソコンで書き出し、できたファイルをこのページにドロップします。ZIPは展開しなくてかまいません。メニュー名は英語表示のときのものです。</p>
+<p>パソコンで書き出し、できたファイルをこのページにドロップします。ZIPは展開しなくてかまいません。メニュー名は英語表示のときのものです。うまくいかないときは、<a href="#ai">AIに頼む方法</a>もあります。</p>
 <dl><dt>Garmin Connect</dt><dd>アクティビティを1つ開き、右上の歯車メニューから「Export File」を選びます。</dd>
 <dt>Strava（1件ずつ）</dt><dd>アクティビティを開き、「…」メニューから「Export Original」か「Export GPX」を選びます。</dd>
 <dt>Strava（過去分をまとめて）</dt><dd>Settings → My Account → Download your account の「Get Started」→「Request download」。数時間以内にメールで届くZIPを、そのままドロップします。</dd>
 <dt>Bryton</dt><dd>サイコンをUSBケーブルでパソコンにつなぎ、「BRYTON」の中の「Activities」フォルダにある .fit ファイルをドロップします。古い機種では「BRYTON」の直下にあります。ファイル名は走り始めた日時です。</dd>
-<dt>そのほか</dt><dd>FIT / GPX / TCX で書き出せるサービスやサイコンなら使えます。時刻の入っていないルート用のGPXは使えません。</dd></dl></section>
+<dt>そのほか</dt><dd>FIT / GPX / TCX で書き出せるサービスやサイコンなら使えます。時刻の入っていないルート用のGPXは使えません。</dd></dl>
+<h3 id="ai">うまくいかないときは：AIに頼む</h3><p>やり方が分からない、メニューが見つからないというときは、ClaudeやChatGPTなどに、次の文を貼り付けてください。【 】の中は使っているものだけを残します。</p>
+<textarea id="prompt" readonly aria-label="AIへの頼み方">自転車の走行データをパソコンに保存したいです。使っているサービスは【Garmin Connect / Strava / Brytonのサイコン】です。最新のライドを、FITファイル（なければGPXかTCX）でダウンロードする手順を、画面のどこを押すかまで1つずつ教えてください。ブラウザを操作できる場合は、私がログインした後の画面で代わりにダウンロードしてください。</textarea>
+<p><button id="copy">文をコピー</button></p><p class="note">パスワードはAIに教えず、ログインは自分で行ってください。ダウンロードまで代わりにできるのは、ブラウザを操作できるAIだけです。</p></section>
 </main><footer>風データ: <a href="https://open-meteo.com/">Open-Meteo</a>（CC BY 4.0、無料枠は非商用のみ）　地図: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>　地図表示: Leaflet</footer>
 </div>
 <div id="mapv"><header class="mh"><a class="back" href="#">← 一覧</a><h1 id="mtitle"></h1><p id="msum"></p><p id="msrc"></p></header>
@@ -1385,7 +1385,7 @@ const WindMap = (() => {
     WindMap.show({T: x.T, W: x.W, off: r.off, pw: Analyze.smooth(a.pw, 5), hw: a.hw, loss: a.loss && Analyze.smooth(a.loss, 5), real: s.real});
     if (r.wind === 'wait') fetchWind();
   }
-  function route() { const h = location.hash.slice(1); if (rides.has(h)) open(h); else { if (current) { WindMap.hide(); current = null; document.body.classList.remove('mapview'); } if (h === 'help') $('help').scrollIntoView(); } }
+  function route() { const h = location.hash.slice(1); if (rides.has(h)) open(h); else { if (current) { WindMap.hide(); current = null; document.body.classList.remove('mapview'); } if (h === 'help' || h === 'ai') $(h).scrollIntoView(); } }
   addEventListener('hashchange', route);
 
   // ---- サンプル: 諏訪湖を2周する架空のライド ----
