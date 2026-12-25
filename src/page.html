@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- このページが通信できる相手は、風（Open-Meteo）と地図（国土地理院）だけに制限しています -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://cyberjapandata.gsi.go.jp; connect-src https://api.open-meteo.com https://historical-forecast-api.open-meteo.com https://archive-api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<title>Velo Ride Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23202020'/%3E%3Cpath d='M3 6h7M3 9h10M3 12h5' stroke='%23f7f7f5'/%3E%3C/svg%3E">
+<style>__CSS__</style></head><body>
+<div id="home">
+<header class="site"><div><a class="brand" href="#">Velo Ride Lab</a><p class="tag">Ride | Wind | Data</p><nav><a href="#help">ファイルの用意のしかた</a></nav></div></header>
+<main>
+<section id="drop"><h1>走行ファイルをここにドロップ</h1><p>FIT / GPX / TCX。ZIPや .gz のままでも、まとめてでも読み込めます</p>
+<div class="btns"><button id="pick" class="main">ファイルを選ぶ</button><button id="pickdir">フォルダを選ぶ</button><button id="sample">サンプルを見る</button></div>
+<input type="file" id="file" multiple hidden><input type="file" id="dir" webkitdirectory hidden></section>
+<div class="stat" aria-live="polite"><span id="status"></span><span id="wstatus"></span><button id="retry" hidden>風の取得を再開</button></div>
+<details id="errors" hidden><summary>読み込めなかったファイル</summary><ul id="errlist"></ul></details>
+<p class="note" id="nostore" hidden>このブラウザでは保存機能が使えないため、ページを閉じると一覧は消えます。</p>
+<p class="note" id="empty" style="margin-top:20px">走行データはこのパソコンの中だけで処理します。外に送るのは、風を調べるための約5km刻みに丸めた範囲と日付、地図の表示範囲だけです。<a href="#help">ファイルの用意のしかた</a></p>
+<section id="list" hidden><h2>ライド <span id="count"></span>件</h2>
+<div class="tw"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="under"><p class="note">日付を押すと風のマップが開きます。見出しを押すと並べ替えます。出力は「実測」の印がなければ速度・勾配・風からの推定値です。向かい風成分は正が向かい風、風の時間差は正が風で遅れた時間です。</p><button id="clear">すべて削除</button></div>
+<h2>自転車の設定</h2><form id="cfg" onsubmit="return false">
+<label>総重量 kg（人＋自転車＋装備）<input type="number" id="mass" min="30" max="250" step="0.5"></label>
+<label>空気抵抗 CdA m²<input type="number" id="cda" min="0.15" max="0.8" step="0.01"></label>
+<label>転がり抵抗 Crr<input type="number" id="crr" min="0.001" max="0.03" step="0.0005"></label></form>
+<p class="note" style="margin-top:12px">推定出力と無風換算に使います。CdA の目安は、ドロップハンドルで 0.32 前後、クロスバイクで 0.40 前後です。</p></section>
+<section id="help" class="help"><h2>ファイルの用意のしかた</h2>
+<h3>いちばん簡単な方法：AIに頼む</h3><p>ClaudeやChatGPTなどに、次の文を貼り付けてください。【 】の中は使っているものだけを残します。</p>
+<textarea id="prompt" readonly aria-label="AIへの頼み方">自転車の走行データをパソコンに保存したいです。使っているサービスは【Garmin Connect / Strava / Brytonのサイコン】です。最新のライドを、FITファイル（なければGPXかTCX）でダウンロードする手順を、画面のどこを押すかまで1つずつ教えてください。ブラウザを操作できる場合は、私がログインした後の画面で代わりにダウンロードしてください。</textarea>
+<p><button id="copy">文をコピー</button></p><p class="note">パスワードはAIに教えず、ログインは自分で行ってください。ダウンロードまで代わりにできるのは、ブラウザを操作できるAIだけです。</p>
+<h3>自分でやる方法</h3><p>パソコンで書き出し、できたファイルをこのページにドロップします。ZIPは展開しなくてかまいません。メニュー名は英語表示のときのものです。</p>
+<dl><dt>Garmin Connect</dt><dd>アクティビティを1つ開き、右上の歯車メニューから「Export File」を選びます。</dd>
+<dt>Strava（1件ずつ）</dt><dd>アクティビティを開き、「…」メニューから「Export Original」か「Export GPX」を選びます。</dd>
+<dt>Strava（過去分をまとめて）</dt><dd>Settings → My Account → Download your account の「Get Started」→「Request download」。数時間以内にメールで届くZIPを、そのままドロップします。</dd>
+<dt>Bryton</dt><dd>サイコンをUSBケーブルでパソコンにつなぎ、「BRYTON」の中の「Activities」フォルダにある .fit ファイルをドロップします。古い機種では「BRYTON」の直下にあります。ファイル名は走り始めた日時です。</dd>
+<dt>そのほか</dt><dd>FIT / GPX / TCX で書き出せるサービスやサイコンなら使えます。時刻の入っていないルート用のGPXは使えません。</dd></dl></section>
+</main><footer>風データ: <a href="https://open-meteo.com/">Open-Meteo</a>（CC BY 4.0、無料枠は非商用のみ）　地図: <a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>　地図表示: Leaflet</footer>
+</div>
+<div id="mapv"><header class="mh"><a class="back" href="#">← 一覧</a><h1 id="mtitle"></h1><p id="msum"></p><p id="msrc"></p></header>
+<div id="mw"><div id="map"></div><div id="nomap" hidden>この地域の背景地図はまだありません。コースと風だけを表示しています。</div>
+<div id="legend"><div id="wlegend">風の線の色＝風速<div class="bar" id="lbar"></div><div class="ticks"><span>0</span><span>2</span><span>4+ m/s</span></div></div><span id="tname"></span><div class="bar" id="tbar"></div><div class="ticks" id="tticks"></div></div></div>
+<div id="panel"><div class="row"><button id="play" class="main">▶ 再生</button><span id="clock">--:--</span><input id="slider" type="range" min="0" value="0" step="1" aria-label="時刻">
+<select id="rate" aria-label="再生速度"><option value="30">×30</option><option value="60" selected>×60</option><option value="120">×120</option><option value="300">×300</option></select>
+<select id="mode" aria-label="軌跡の色分け"><option value="pw">軌跡: 推定出力</option><option value="hw">軌跡: 向かい風/追い風</option><option value="spd">軌跡: 速度</option></select>
+<label><input type="checkbox" id="follow"> 自転車を追う</label></div>
+<div class="stats"><div>距離 <b id="sDist"></b> km</div><div>速度 <b id="sSpd"></b> km/h</div><div>標高 <b id="sAlt"></b> m</div><div>風 <b id="sWind"></b></div><div>向かい風成分 <b id="sHw"></b> m/s</div><div><span class="pwl"></span> <b id="sPw"></b> W</div><div>風の影響（推定） <b id="sPl"></b> W</div></div></div></div>
+<script>__JS__</script></body></html>
